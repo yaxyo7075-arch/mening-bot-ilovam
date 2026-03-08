@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Premium Mini App</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    
+    <style>
+        :root {
+            --bg-color: var(--tg-theme-bg-color, #ffffff);
+            --text-color: var(--tg-theme-text-color, #222222);
+            --hint-color: var(--tg-theme-hint-color, #999999);
+            --link-color: var(--tg-theme-link-color, #2481cc);
+            --button-color: var(--tg-theme-button-color, #2481cc);
+            --button-text: var(--tg-theme-button-text-color, #ffffff);
+            --sec-bg: var(--tg-theme-secondary-bg-color, #f4f4f5);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+            padding: 20px;
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        .user-card {
+            background-color: var(--sec-bg);
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: white;
+            font-weight: bold;
+        }
+
+        h1 { font-size: 24px; margin: 0; }
+        p { color: var(--hint-color); margin: 10px 0; }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            background-color: var(--sec-bg);
+            color: var(--text-color);
+            border: 2px solid transparent;
+            border-radius: 15px;
+            padding: 15px;
+            font-size: 16px;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.3s;
+            resize: none;
+        }
+
+        textarea:focus {
+            border-color: var(--button-color);
+        }
+
+        .main-btn {
+            width: 100%;
+            background-color: var(--button-color);
+            color: var(--button-text);
+            border: none;
+            padding: 16px;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: 600;
+            margin-top: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .main-btn:active { transform: scale(0.98); }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="user-card">
+            <div id="user-avatar" class="avatar">?</div>
+            <h1 id="user-name">Yuklanmoqda...</h1>
+            <p>Xabaringizni yozing va biz botga yetkazamiz</p>
+        </div>
+
+        <textarea id="user-input" placeholder="Bu yerga xabaringizni kiriting..."></textarea>
+        
+        <button id="submit-btn" class="main-btn">Botga yuborish</button>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+        tg.expand();
+
+        // Ranglarni Telegram mavzusiga moslash (Optional)
+        tg.setHeaderColor('secondary_bg_color');
+
+        const userName = document.getElementById('user-name');
+        const userAvatar = document.getElementById('user-avatar');
+        const input = document.getElementById('user-input');
+        const btn = document.getElementById('submit-btn');
+
+        // Foydalanuvchi ma'lumotlarini olish
+        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+            const user = tg.initDataUnsafe.user;
+            userName.innerText = user.first_name + (user.last_name ? ' ' + user.last_name : '');
+            userAvatar.innerText = user.first_name.charAt(0).toUpperCase();
+        } else {
+            userName.innerText = "Mehmon";
+        }
+
+        btn.onclick = function() {
+            const val = input.value.trim();
+            if (val === "") {
+                tg.HapticFeedback.notificationOccurred('error');
+                tg.showAlert("Iltimos, xabar kiriting!");
+                return;
+            }
+
+            // Ma'lumotni yuborish
+            const data = {
+                action: "new_message",
+                text: val,
+                user_id: tg.initDataUnsafe?.user?.id || 0
+            };
+
+            tg.HapticFeedback.impactOccurred('medium'); // Titrash effekti
+            tg.sendData(JSON.stringify(data));
+            tg.close();
+        };
+    </script>
+</body>
+</html>
